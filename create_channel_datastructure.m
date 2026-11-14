@@ -11,7 +11,9 @@ function [resulting_dict] = create_channel_datastructure(carrier_frequency_chann
 
         carrier_frequency_channel = carrier_frequency_channel1*channel_number;
         channel_carrier_signal = exp(1i*2*pi*(0:Ny-1)'*carrier_frequency_channel/fs);
-        channel_reception_filter = fir1(Lr,(0.95*[-carrier_frequency_channel1, carrier_frequency_channel1]/2+carrier_frequency_channel)*2/fs);
+        channel_reception_filter = fir1(Lr,(0.95*[-abs(carrier_frequency_channel1), abs(carrier_frequency_channel1)]/2+abs(carrier_frequency_channel))*2/fs);
+        channel_reception_filter = hilbert(channel_reception_filter);
+        if carrier_frequency_channel < 0; channel_reception_filter = conj(channel_reception_filter); end
         channel_datastructure = struct('carrier_frequency_channel', carrier_frequency_channel, 'channel_carrier_signal', channel_carrier_signal, 'channel_reception_filter', channel_reception_filter);
         resulting_dict(channel_number) = channel_datastructure;
     end

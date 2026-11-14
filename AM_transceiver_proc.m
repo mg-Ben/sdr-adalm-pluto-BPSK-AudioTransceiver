@@ -2,7 +2,7 @@ close all; clc;
 % -------------------------------------------------------------------------
 % -                     INPUT GLOBAL VARIABLES                            -
 % -------------------------------------------------------------------------
-plot_signals = 0; % Decides whether we want to plot signals or not
+plot_signals = 1; % Decides whether we want to plot signals or not
 test_mode = 1;  % Decides whether send signals over the air or not (test mode)
 fsa = 48000;    % Audio sampling rate
 M = 5;          % Oversampling for radio bandwidth
@@ -11,7 +11,7 @@ Na = 4000;      % Length of audio buffer
 m=1;            % AM modulation index (0 to 1)
 Lt=128;         % Transmit interpolation low-pass filter
 Lr=128;         % Receive band-pass selection filter length
-unique_channels = [1, 2]; % Define all the available distinct channel numbers that will be used
+unique_channels = [-2, -1, 1, 2]; % Define all the available distinct channel numbers that will be used
 % Transmission over the air configuration:
 tx=sdrtx('Pluto');
 tx.CenterFrequency = fc;
@@ -104,7 +104,16 @@ xtest_b = sin(2*pi*(0:Ny-1)'*f0/fs);      % Test signal to be transmitted at bas
 % -------------------------------------------------------------------------
 disp('Radio on: '+state_string+' mode');
 drawnow;
-if plot_signals == 1; figure; end
+if plot_signals == 1
+    figure;
+    [Hr_f, f] = freqz(hr, 1, 1024, fs, 'whole');
+    f = f - fs/2;
+    Hr_f = fftshift(Hr_f);
+    subplot(5, 1, 1);
+    plot(f, abs(Hr_f));
+    xlabel('f [Hz]');
+    ylabel('Reception filter |H_r(f)|');
+end
 while(state~=0)
     if state~=state_0 || chan~=chan_0
         state_string = format_state(state, chan);
@@ -116,13 +125,22 @@ while(state~=0)
         % RX - Selection filter hr:
         hr = channel_settings(rx_channel).channel_reception_filter;
         zfr = zeros(Lr,1);
+        if plot_signals == 1
+            [Hr_f, f] = freqz(hr, 1, 1024, fs, 'whole');
+            f = f - fs/2;
+            Hr_f = fftshift(Hr_f);
+            subplot(5, 1, 1);
+            plot(f, abs(Hr_f));
+            xlabel('f [Hz]');
+            ylabel('Reception filter |H_r(f)|');
+        end
     end
 
     % TX Operation:
-    xa = adr(); if plot_signals == 1; subplot(4, 1, 1); plot([0:Na-1]*1/fsa, xa); xlim tight; xlabel('time [s]'); end
+    xa = adr(); if plot_signals == 1; subplot(5, 1, 2); plot([0:Na-1]*1/fsa, xa); xlim tight; xlabel('time [s]'); end
     [xb, zft] = filter(ht, 1, upsample(xa, M), zft);
     xc = (m/2)*xb + (1-m/2);
-    x = xc.*c; if plot_signals == 1; subplot(4, 1, 2); domain = [0:Ny-1]*1/fs; stem(domain(200:300), real(x(200:300))); xlim tight; xlabel('time [s]'); end
+    x = xc.*c; if plot_signals == 1; subplot(5, 1, 3); domain = [0:Ny-1]*1/fs; stem(domain(200:300), real(x(200:300))); xlim tight; xlabel('time [s]'); end
 
     % ---------------
     if test_mode == 1
@@ -141,17 +159,18 @@ while(state~=0)
     % ---------------
 
     % RX Operation:
-    if plot_signals == 1; subplot(4, 1, 3); domain = [0:Ny-1]*1/fs; stem(domain(200:300), real(y1(200:300))); xlim tight; xlabel('time [s]'); end
+    if plot_signals == 1; subplot(5, 1, 4); domain = [0:Ny-1]*1/fs; stem(domain(200:300), real(y1(200:300))); xlim tight; xlabel('time [s]'); end
     [y, zfr] = filter(hr, 1, y1, zfr);
 
     yc = abs(y);
     yb = yc-mean(yc);
-    ya = downsample(yb, M); if plot_signals == 1; subplot(4, 1, 4); plot([0:Na-1]*1/fsa, ya); xlim tight; xlabel('time [s]'); end
+    ya = downsample(yb, M); if plot_signals == 1; subplot(5, 1, 5); plot([0:Na-1]*1/fsa, ya); xlim tight; xlabel('time [s]'); end
 
     adw(ya);
     
     % Final loop updates:
     state_0 = state;
+    chan_0 = chan;
     drawnow;
     state = app.state;
     chan = app.chan;
