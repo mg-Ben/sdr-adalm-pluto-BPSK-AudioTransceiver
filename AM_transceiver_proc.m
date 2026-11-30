@@ -1,3 +1,9 @@
+clear TransmittedSignal;
+filename = "TransmittedSignal.mat";
+if isfile(filename)
+    delete(filename);
+end
+
 fsa = 48000;    % Audio sampling rate
 M = 5;          % Oversampling for radio bandwidth
 fs = M*fsa;     % Radio sampling rate
@@ -44,7 +50,8 @@ state = app.state;  % State of the radio. 0: OFF. 1: Rx. -1:Tx
 state_0 = state;    % Preceding state 
 chan_0 = chan;      % Preceding channel
 
-%Override test signals:
+% Define MatFileWriter to write x to .mat file:
+mfw = dsp.MatFileWriter(Filename=filename, VariableName="TransmittedSignal");
 while(state~=0)
     switch state
         case -1
@@ -56,6 +63,9 @@ while(state~=0)
             [xb, zft] = filter(ht, 1, upsample(xa, M), zft);
             xc = (m/2)*xb + (1-m/2);
             x = xc.*c; % This would be the transmitted signal
+            
+            % Write x to file with dsp.MatFileWriter
+            mfw(x);
 
             % On Rx side:
             y1 = x;
@@ -85,9 +95,22 @@ end
 
 release(adw);
 release(adr);
+release(mfw);
+
+if isfile(filename)
+    % Plot transmitted signal spectrum
+    load(filename);
+    [X_jw, f] = freqz(TransmittedSignal, 1, 8192, 'whole', fs);
+    X_jw_centrado = fftshift(X_jw);
+    f_centrado = f - fs/2;
+    figure;
+    plot(f_centrado / 1e3, abs(X_jw_centrado));
+    xlabel('Frecuencia (kHz)');
+    ylabel('Magnitud');
+    title('Espectro de x centrado en 0 Hz');
+end
 
 % Release transmitter and receiver
 % *** YOUR CODE ***
-
 
 disp('Radio off');
