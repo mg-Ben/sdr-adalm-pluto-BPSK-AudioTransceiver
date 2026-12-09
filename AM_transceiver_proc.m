@@ -36,7 +36,7 @@ adw=audioDeviceWriter(fsa,'BufferSize',Na);
 tx=sdrtx('Pluto');
 tx.CenterFrequency = fc;
 tx.BasebandSampleRate = fs;
-tx.Gain = -10;
+tx.Gain = 0;
 
 % Open receiver and configure it. Release it at the end
 % *** YOUR CODE ***
@@ -44,8 +44,8 @@ rx=sdrrx('Pluto');
 rx.CenterFrequency = fc;
 rx.BasebandSampleRate = fs;
 rx.GainSource = 'Manual';       % Disable AGC for manual setting of gain
-rx.Gain = 0;
-rx.OutputDataType = 'double';
+rx.Gain = 10;
+% rx.OutputDataType = 'double';
 disp('Radio on: Rx');
 
 drawnow;
@@ -69,9 +69,10 @@ while(state~=0)
             x = xc.*c; % This would be the transmitted signal
             
             tx(complex(x));
-        % case 1
+        case 1
             % On Rx side:
             [y1,valid,overflow]=rx(); % By default, it takes 20K samples
+            y1 = double(y1) / 2048; % Normalize to -1 and 1
             % The system has considered this: that's why we have that each
             % buffer contains M=5*Na=4000 = 20000 samples
             if overflow
@@ -80,11 +81,10 @@ while(state~=0)
                 [y, zfr] = filter(hr, 1, y1, zfr);
     
                 yc = abs(y);
+               
                 yb = yc-mean(yc);
                 ya = downsample(yb, M);
 
-                ya = ya / max(abs(ya));
-                
                 adw(ya);
             end
     end
