@@ -45,6 +45,7 @@ rx.CenterFrequency = fc;
 rx.BasebandSampleRate = fs;
 rx.GainSource = 'Manual';       % Disable AGC for manual setting of gain
 rx.Gain = 0;
+rx.OutputDataType = 'double';
 disp('Radio on: Rx');
 
 drawnow;
@@ -59,6 +60,8 @@ while(state~=0)
             if state~=state_0; disp('Tx'); end
             
             xa = adr(); %xa is a Na length buffer
+            
+            % xa = xtest_a;
             % We work with the current buffer:
             % zft is used to keep the continuity among buffer samples
             [xb, zft] = filter(ht, 1, upsample(xa, M), zft);
@@ -66,7 +69,7 @@ while(state~=0)
             x = xc.*c; % This would be the transmitted signal
             
             tx(complex(x));
-        case 1
+        % case 1
             % On Rx side:
             [y1,valid,overflow]=rx(); % By default, it takes 20K samples
             % The system has considered this: that's why we have that each
@@ -79,7 +82,9 @@ while(state~=0)
                 yc = abs(y);
                 yb = yc-mean(yc);
                 ya = downsample(yb, M);
-    
+
+                ya = ya / max(abs(ya));
+                
                 adw(ya);
             end
     end
