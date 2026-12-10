@@ -33,9 +33,18 @@ adw=audioDeviceWriter(fsa,'BufferSize',Na);
 
 % Open transmitter and configure it. Release it at the end
 % *** YOUR CODE ***
+tx=sdrtx('Pluto');
+tx.CenterFrequency = fc;
+tx.BasebandSampleRate = fs;
+tx.Gain = 0;
 
 % Open receiver and configure it. Release it at the end
 % *** YOUR CODE ***
+rx=sdrrx('Pluto');
+rx.CenterFrequency = fc;
+rx.BasebandSampleRate = fs;
+rx.GainSource = 'Manual';       % Disable AGC for manual setting of gain
+rx.Gain = 30;
 
 disp('Radio on: Rx');
 
@@ -60,19 +69,25 @@ while(state~=0)
             xc = hilbert(xc);
 
             x = xc.*c; % This would be the transmitted signal
-
+            tx(x);
+        case 1
             % On Rx side:
-            y1 = x;
-            [y, zfr] = filter(hr, 1, y1, zfr);
-
-            % Replace envelope detector with an IQ complex demodulator:
-            % yc = abs(y);
-            yc = real(y.*conj(c)); % IQ complex demodulator
-
-            yb = yc-mean(yc);
-            ya = downsample(yb, M);
-
-            adw(ya);
+            [y1, valid, overflow] = rx();
+            y1 = double(y1)/2048;
+            if overflow
+                disp('Buffer overflow')
+            else
+                [y, zfr] = filter(hr, 1, y1, zfr);
+    
+                % Replace envelope detector with an IQ complex demodulator:
+                % yc = abs(y);
+                yc = real(y.*conj(c)); % IQ complex demodulator
+    
+                yb = yc-mean(yc);
+                ya = downsample(yb, M);
+    
+                adw(ya);
+            end
     end
     state_0 = state;
     drawnow;
@@ -95,6 +110,7 @@ release(adr);
 
 % Release transmitter and receiver
 % *** YOUR CODE ***
-
+release(tx);
+release(rx);
 
 disp('Radio off');
