@@ -44,7 +44,7 @@ rx=sdrrx('Pluto');
 rx.CenterFrequency = fc;
 rx.BasebandSampleRate = fs;
 rx.GainSource = 'Manual';       % Disable AGC for manual setting of gain
-rx.Gain = 10;
+rx.Gain = 30;
 % rx.OutputDataType = 'double';
 disp('Radio on: Rx');
 
