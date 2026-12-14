@@ -2,7 +2,7 @@ close all; clc;
 % -------------------------------------------------------------------------
 % -                     INPUT GLOBAL VARIABLES                            -
 % -------------------------------------------------------------------------
-plot_signals = 1; % Decides whether we want to plot signals or not
+plot_signals = 0; % Decides whether we want to plot signals or not
 test_mode = 1;  % Decides whether send signals over the air or not (test mode)
 fsa = 48000;    % Audio sampling rate
 M = 5;          % Oversampling for radio bandwidth
