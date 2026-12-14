@@ -84,7 +84,7 @@ while(state~=0)
                 % yc = abs(y);
                 yc = real(y.*conj(c)); % IQ complex demodulator
     
-                yb = yc-mean(yc);
+                % yb = yc-mean(yc);
                 ya = downsample(yb, M);
     
                 adw(ya);
