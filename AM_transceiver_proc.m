@@ -60,6 +60,7 @@ while(state~=0)
             if state~=state_0; disp('Tx'); end
             
             xa = adr(); %xa is a Na length buffer
+            xa = xtest_a;
             % We work with the current buffer:
             % zft is used to keep the continuity among buffer samples
             [xb, zft] = filter(ht, 1, upsample(xa, M), zft);
