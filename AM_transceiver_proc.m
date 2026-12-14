@@ -44,7 +44,7 @@ rx=sdrrx('Pluto');
 rx.CenterFrequency = fc;
 rx.BasebandSampleRate = fs;
 rx.GainSource = 'Manual';       % Disable AGC for manual setting of gain
-rx.Gain = 30;
+rx.Gain = 20;
 % rx.OutputDataType = 'double';
 disp('Radio on: Rx');
 
@@ -69,7 +69,7 @@ while(state~=0)
             x = xc.*c; % This would be the transmitted signal
             
             tx(complex(x));
-        case 1
+        otherwise
             % On Rx side:
             [y1,valid,overflow]=rx(); % By default, it takes 20K samples
             y1 = double(y1) / 2048; % Normalize to -1 and 1
